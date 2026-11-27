@@ -1,0 +1,305 @@
+{
+  "name": "resend-mail",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Resend mail",
+  "description": "Transactional email from the shop's server through Resend's REST API, with the sender and the shop's addresses from the environment and a simulated outbox that sends nothing.",
+  "facilities": [
+    {
+      "id": "mail",
+      "description": "Booking, gift card and owner emails through Resend, with inline images, checked before sending, or kept in an outbox in simulated mode"
+    }
+  ],
+  "provides": [
+    {
+      "id": "mail",
+      "type": "com.clodhub/mail",
+      "version": "1.0.0",
+      "path": "interfaces/mail.json"
+    }
+  ],
+  "requires": [],
+  "collect": [
+    {
+      "id": "senderName",
+      "type": "string",
+      "grammar": "label",
+      "required": false,
+      "secret": false,
+      "default": "Shop"
+    },
+    {
+      "id": "fromVariable",
+      "type": "string",
+      "grammar": "environment",
+      "required": false,
+      "secret": false,
+      "default": "EMAIL_FROM"
+    },
+    {
+      "id": "businessVariable",
+      "type": "string",
+      "grammar": "environment",
+      "required": false,
+      "secret": false,
+      "default": "EMAIL_BUSINESS"
+    },
+    {
+      "id": "apiKeyVariable",
+      "type": "string",
+      "grammar": "environment",
+      "required": false,
+      "secret": false,
+      "default": "RESEND_API_KEY"
+    },
+    {
+      "id": "apiKey",
+      "type": "string",
+      "grammar": "identifier",
+      "required": false,
+      "secret": true
+    }
+  ],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [
+    "implementation/server/settings.ts"
+  ],
+  "text": {
+    "purpose": "The web shop emails booking confirmations, cancellations, gift cards (with a QR code shown inline), member vouchers and the owner's copies. This component sends them through Resend's REST API with `fetch`, from `<sender name> <address>`, without the resend package. It checks each message before sending (recipients, subject, body, reply address, attachments) and answers with a value: the message id, or `INVALID_MESSAGE`, `NOT_CONFIGURED` or `PROVIDER_ERROR` with the reason, so a refused or failed send is never taken for a sent one. `escapeHtml` makes what customers typed safe inside the HTML, as the source did. With `simulate: true` it sends nothing and keeps the messages in the client's outbox, for trials and tests.",
+    "userInputs": "`senderName` is the name the emails come from (a label: ASCII letters, digits, spaces and hyphens; `Shop` by default); for a shop name with other characters, such as accents, the application passes it as the `senderName` option instead. `fromVariable` and `businessVariable` name the server's environment variables that hold the sender address and the shop's own address for owner copies and replies (`EMAIL_FROM` and `EMAIL_BUSINESS` by default): no setting grammar holds an email address. `apiKeyVariable` names the variable with the Resend API key (`RESEND_API_KEY`), and `apiKey` is the reference to that key in the owner's secret store; the code reads the key from the variable.",
+    "integration": "Server only. The application creates one client per process with `createMail({ senderName: shop.name })`, or with `simulate: true` for a trial, and its email templates call `send`. Owner copies go `to: mail.business` and customer emails take `replyTo: mail.business`, as the source's did. Escape every value people typed with `escapeHtml` before putting it in HTML. An inline image is an attachment with a `contentId` and `<img src=\"cid:<contentId>\">` in the HTML. The outbox belongs to the client: to see every route's messages in a trial, keep the client on `globalThis`, as the application keeps its records store.",
+    "infrastructure": "A Resend account with a verified domain (Resend sends only to the account's own address until a domain is verified), the sender address on that domain in `EMAIL_FROM`, and an API key in `RESEND_API_KEY`. The package deploys nothing. Simulated mode needs no account and no network.",
+    "verification": "`tests/web.test.ts` drives live mode with a `fetch` double: the request Resend's API takes (address, headers, `from` with the sender name, `to` as a list, `reply_to`, `text`, attachments with `content_type` and `content_id`), Resend's refusals, an answer without an id and a lost connection as `PROVIDER_ERROR`, and `NOT_CONFIGURED` without the key or a sender address, with no request. It also checks the settings template, addresses from renamed variables, quoting of sender names, the outbox and its limit, escaping, addresses and the example. The mail class's own suite (`classes/mail-class/check.mjs`) checks the shared behaviour in simulated mode: the addresses from the variables the settings name, messages kept in order as copies, the refused messages, escaping, addresses, and a live client without its key refusing without a request.",
+    "scenarios": "A customer books a massage and gets a confirmation from Example Studio while the owner gets a copy with the cancellation link. A gift card buyer's friend gets the card with its QR code. A developer runs the shop on a laptop in simulated mode and reads the emails in the outbox instead of an inbox.",
+    "updates": "Patch updates replace the files only; the component stores nothing (Resend keeps 30 days of sent mail). Removing it stops the shop's emails; remove the API key from the server."
+  },
+  "agentInstructions": "Select this component for the mail slot when the shop sends booking, gift card or member emails. Leave `senderName` at its default and have the application pass the shop's name as the `senderName` option (the setting's grammar cannot hold accents or punctuation). For a trial (the recipe's `live` answer is no) the application creates the client with `simulate: true` and no secret is needed; for a live site set `apiKey` to the owner's secret reference and ask the owner for the sender and shop addresses, which go into `EMAIL_FROM` and `EMAIL_BUSINESS` on the server. Connect the provided `mail` to the application's email code.",
+  "developerInstructions": "In Resend, add and verify the shop's domain, create an API key and put it in `RESEND_API_KEY`; put the sender address (on the verified domain, such as bookings@studio.example.com) in `EMAIL_FROM` and the shop's own address in `EMAIL_BUSINESS`. The free plan sends 100 emails a day and 3,000 a month; a booking sends about two (customer and owner) and a gift card three. To check it works: `await createMail().send({ to: 'you@example.com', subject: 'Test', html: '<p>Test</p>' })` gives `ok: true` and an id; `NOT_CONFIGURED` names the variable that is empty and `PROVIDER_ERROR` carries Resend's reason.",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "resend-mail"
+    ],
+    "profiles": [
+      {
+        "id": "free",
+        "load": {},
+        "cost": "free",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Resend",
+          "tier": "Free",
+          "limitsSource": "https://resend.com/docs/knowledge-base/account-quotas-and-limits"
+        },
+        "notes": "Resend's quotas page (read on 2026-11-26): 100 emails a day (a UTC calendar day) and 3,000 a month, received emails counted too and each recipient counted as one email; up to 3 verified domains; 10 requests a second per team, the same on every plan. Over a quota Resend answers 429 and neither queues nor retries the email; this component returns that as PROVIDER_ERROR. The limit is in emails, not visitors: a booking sends about two (customer and owner) and a gift card three, so about 30 to 50 sales a day by our arithmetic. The pricing page (https://resend.com/pricing) shows Free at $0 a month with 1 webhook endpoint."
+      },
+      {
+        "id": "pro",
+        "load": {},
+        "cost": "paid",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Resend",
+          "tier": "Pro",
+          "limitsSource": "https://resend.com/pricing"
+        },
+        "notes": "Resend's pricing page (read on 2026-11-26): Pro at $20 a month for 50,000 emails or $35 for 100,000, no daily limit, 10 domains, $0.90 per 1,000 emails over the quota once pay-as-you-go is turned on (otherwise sending stops at the quota). Billed monthly."
+      }
+    ],
+    "notes": "Live mode needs a Resend account with a verified domain. Simulated mode (simulate: true) needs no account and sends nothing."
+  },
+  "infrastructure": {
+    "accounts": [
+      "Resend"
+    ],
+    "deployedReason": "No deployed service: the application's server calls Resend's API; simulated mode keeps messages in the server process."
+  },
+  "modules": {
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/resend-mail/issues",
+    "repository": "https://github.com/clodhub/resend-mail",
+    "updates": {
+      "source": "https://github.com/clodhub/resend-mail/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/mail-class",
+        "version": "1.0.0",
+        "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/mail-class",
+        "version": "1.0.0",
+        "title": "Mail",
+        "summary": "Transactional email from the shop's server, with addresses from the environment and a simulated outbox",
+        "category": "communication/email",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/mail",
+            "version": "1.0.0",
+            "path": "classes/mail-class/mail.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "apiKey": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "senderName": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9 -]{0,63}$"
+            },
+            "fromVariable": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            },
+            "businessVariable": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/mail-class/check.mjs",
+            "digest": "3c91eec388883373193ec32dbe3f2d88b952f0675a961144e3843849b5baa8c4"
+          },
+          {
+            "path": "classes/mail-class/mail.json",
+            "digest": "8617def7c7de201cf06c19a4c8c6d8bea5b5f606e5abce0aacbadc715768f907"
+          },
+          {
+            "path": "classes/mail-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/mail-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/mail-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/mail-class",
+      "version": "1.0.0",
+      "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server"
+  ]
+}

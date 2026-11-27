@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "jobs": [
+    "resend-mail"
+  ],
+  "profiles": [
+    {
+      "id": "free",
+      "load": {},
+      "cost": "free",
+      "regions": [
+        "any"
+      ],
+      "compliance": [],
+      "provider": {
+        "name": "Resend",
+        "tier": "Free",
+        "limitsSource": "https://resend.com/docs/knowledge-base/account-quotas-and-limits"
+      },
+      "notes": "Resend's quotas page (read on 2026-11-26): 100 emails a day (a UTC calendar day) and 3,000 a month, received emails counted too and each recipient counted as one email; up to 3 verified domains; 10 requests a second per team, the same on every plan. Over a quota Resend answers 429 and neither queues nor retries the email; this component returns that as PROVIDER_ERROR. The limit is in emails, not visitors: a booking sends about two (customer and owner) and a gift card three, so about 30 to 50 sales a day by our arithmetic. The pricing page (https://resend.com/pricing) shows Free at $0 a month with 1 webhook endpoint."
+    },
+    {
+      "id": "pro",
+      "load": {},
+      "cost": "paid",
+      "regions": [
+        "any"
+      ],
+      "compliance": [],
+      "provider": {
+        "name": "Resend",
+        "tier": "Pro",
+        "limitsSource": "https://resend.com/pricing"
+      },
+      "notes": "Resend's pricing page (read on 2026-11-26): Pro at $20 a month for 50,000 emails or $35 for 100,000, no daily limit, 10 domains, $0.90 per 1,000 emails over the quota once pay-as-you-go is turned on (otherwise sending stops at the quota). Billed monthly."
+    }
+  ],
+  "notes": "Live mode needs a Resend account with a verified domain. Simulated mode (simulate: true) needs no account and sends nothing."
+}
