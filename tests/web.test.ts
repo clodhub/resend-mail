@@ -27,7 +27,7 @@ const answer = (status: number, body: unknown) => () => new Response(JSON.string
 // The source's gift card email to its recipient, with the QR code shown inline (see SOURCE.md).
 const giftEmail = (): MailMessage => ({
   to: "luis@example.com",
-  subject: "Ana sent you an Example Studio gift!",
+  subject: "Ana sent you an Example Shop gift!",
   html: '<p>A gift for you from Ana</p><img src="cid:qrcode" alt="">',
   attachments: [{ filename: "qrcode.png", content: "iVBORw0KGgo=", contentType: "image/png", contentId: "qrcode" }],
 });
@@ -39,17 +39,17 @@ test("the settings template names only declared plain settings and renders to th
     { senderName: "Shop", fromVariable: "EMAIL_FROM", businessVariable: "EMAIL_BUSINESS", apiKeyVariable: "RESEND_API_KEY" });
   assert.deepEqual(settingsFrom(rendered.rawSettings), DEFAULT_SETTINGS);
   assert.deepEqual(installedSettings(), DEFAULT_SETTINGS);
-  assert.deepEqual(settingsFrom({ senderName: "Example Studio", apiKeyVariable: "SHOP_RESEND_KEY" }),
-    { senderName: "Example Studio", fromVariable: "EMAIL_FROM", businessVariable: "EMAIL_BUSINESS", apiKeyVariable: "SHOP_RESEND_KEY" });
-  for (const wrong of [{ senderName: "Café Rosa" }, { senderName: "" }, { senderName: "1 Studio" }, { fromVariable: "email_from" }, { apiKeyVariable: "" }]) {
+  assert.deepEqual(settingsFrom({ senderName: "Example Shop", apiKeyVariable: "SHOP_RESEND_KEY" }),
+    { senderName: "Example Shop", fromVariable: "EMAIL_FROM", businessVariable: "EMAIL_BUSINESS", apiKeyVariable: "SHOP_RESEND_KEY" });
+  for (const wrong of [{ senderName: "Café Rosa" }, { senderName: "" }, { senderName: "1 Shop" }, { fromVariable: "email_from" }, { apiKeyVariable: "" }]) {
     assert.throws(() => settingsFrom(wrong), RangeError, JSON.stringify(wrong));
   }
 });
 
 test("a live message goes from 'name <EMAIL_FROM>' with the source's reply address and inline QR code", async () => {
   const double = resend(answer(200, { id: "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794" }), answer(200, { id: "5b8c0a11-2f4d-4c55-9e5e-0d2b6a7c9f10" }));
-  const mail = createMail({ env, fetch: double.fetcher, settings: { senderName: "Example Studio" } });
-  assert.deepEqual([mail.mode, mail.from, mail.business], ["live", "Example Studio <bookings@example.com>", "hello@example.com"]);
+  const mail = createMail({ env, fetch: double.fetcher, settings: { senderName: "Example Shop" } });
+  assert.deepEqual([mail.mode, mail.from, mail.business], ["live", "Example Shop <bookings@example.com>", "hello@example.com"]);
   assert.deepEqual(await mail.send(giftEmail()), { ok: true, id: "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794" });
   const [call] = double.calls;
   assert.deepEqual([call.url, call.method], ["https://api.resend.com/emails", "POST"]);
@@ -58,16 +58,16 @@ test("a live message goes from 'name <EMAIL_FROM>' with the source's reply addre
   assert.equal(call.headers.get("content-type"), "application/json");
   assert.equal(call.headers.get("user-agent"), "clodhub-resend-mail/0.1.0");
   assert.deepEqual(call.body, {
-    from: "Example Studio <bookings@example.com>",
+    from: "Example Shop <bookings@example.com>",
     to: ["luis@example.com"],
-    subject: "Ana sent you an Example Studio gift!",
+    subject: "Ana sent you an Example Shop gift!",
     html: '<p>A gift for you from Ana</p><img src="cid:qrcode" alt="">',
     attachments: [{ filename: "qrcode.png", content: "iVBORw0KGgo=", content_type: "image/png", content_id: "qrcode" }],
   });
   const confirmation = { to: ["ana@example.com", "luis@example.com"], replyTo: mail.business, subject: "Your booking is confirmed", html: "<p>See you soon</p>", text: "See you soon" };
   assert.equal((await mail.send(confirmation)).ok, true);
   assert.deepEqual(double.calls[1].body, {
-    from: "Example Studio <bookings@example.com>", to: ["ana@example.com", "luis@example.com"], subject: "Your booking is confirmed",
+    from: "Example Shop <bookings@example.com>", to: ["ana@example.com", "luis@example.com"], subject: "Your booking is confirmed",
     html: "<p>See you soon</p>", text: "See you soon", reply_to: "hello@example.com",
   });
   assert.deepEqual(mail.outbox(), []);
@@ -111,13 +111,13 @@ test("without its API key or a sender address a live client sends nothing; a bad
 
 test("addresses come from the variables the settings name, without surrounding space", () => {
   const mail = createMail({ simulate: true, env: { SHOP_FROM: " bookings@example.com\n", SHOP_OWNER: "hello@example.com" },
-    settings: { fromVariable: "SHOP_FROM", businessVariable: "SHOP_OWNER", senderName: "Example Studio" } });
-  assert.deepEqual([mail.from, mail.business], ["Example Studio <bookings@example.com>", "hello@example.com"]);
+    settings: { fromVariable: "SHOP_FROM", businessVariable: "SHOP_OWNER", senderName: "Example Shop" } });
+  assert.deepEqual([mail.from, mail.business], ["Example Shop <bookings@example.com>", "hello@example.com"]);
   assert.equal(createMail({ simulate: true, env: {} }).from, "");
-  assert.equal(createMail({ simulate: true, env, senderName: "Salón Ejemplo" }).from, '"Salón Ejemplo" <bookings@example.com>');
-  assert.throws(() => createMail({ simulate: true, env, senderName: "Example\tStudio" }), RangeError);
+  assert.equal(createMail({ simulate: true, env, senderName: "Tienda Pequeña" }).from, '"Tienda Pequeña" <bookings@example.com>');
+  assert.throws(() => createMail({ simulate: true, env, senderName: "Example\tShop" }), RangeError);
   assert.equal(fromHeader("Smith, Jones & Co.", "a@example.com"), '"Smith, Jones & Co." <a@example.com>');
-  assert.equal(fromHeader('The "Best" \\ Studio', "a@example.com"), '"The \\"Best\\" \\\\ Studio" <a@example.com>');
+  assert.equal(fromHeader('The "Best" \\ Shop', "a@example.com"), '"The \\"Best\\" \\\\ Shop" <a@example.com>');
 });
 
 test("simulated messages wait in the client's own outbox, the last 1,000, in order", async () => {
@@ -156,7 +156,7 @@ test("messages are copied as given; the live request names them as Resend does",
 
 test("the example confirms a booking to the customer and copies the owner", async () => {
   assert.deepEqual(await confirmBooking(), [
-    "Example Studio <bookings@example.com> to ana@example.com: Your booking is confirmed",
-    "Example Studio <bookings@example.com> to hello@example.com: New booking: Relaxing Massage",
+    "Example Shop <bookings@example.com> to ana@example.com: Your booking is confirmed",
+    "Example Shop <bookings@example.com> to hello@example.com: New booking: Example service 1",
   ]);
 });

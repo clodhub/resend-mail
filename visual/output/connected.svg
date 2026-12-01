@@ -23,7 +23,7 @@
 <text xml:space="preserve" text-anchor="start" x="38.38" y="-256.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="80.38" y="-246.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Resend mail</text>
 <text xml:space="preserve" text-anchor="start" x="33.5" y="-236.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/resend&#45;mail</text>
-<text xml:space="preserve" text-anchor="start" x="59" y="-226.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="59" y="-226.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="9" y="-198" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="148" y="-198" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="3,-128 3,-188 60,-188 60,-128 3,-128"/>
@@ -31,7 +31,7 @@
 <text xml:space="preserve" text-anchor="start" x="120.25" y="-168.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Mail </text>
 <text xml:space="preserve" text-anchor="start" x="145.75" y="-168.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="70" y="-158.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/mail @</text>
-<text xml:space="preserve" text-anchor="start" x="125.88" y="-148.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="125.88" y="-148.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="103.38" y="-138.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <text xml:space="preserve" text-anchor="start" x="9" y="-112" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Sendername: Shop</text>
 <text xml:space="preserve" text-anchor="start" x="9" y="-87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Fromvariable: EMAIL_FROM</text>
@@ -55,7 +55,7 @@
 <text xml:space="preserve" text-anchor="start" x="372.25" y="-168.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
 <text xml:space="preserve" text-anchor="start" x="379.75" y="-168.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Mail</text>
 <text xml:space="preserve" text-anchor="start" x="322" y="-158" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/mail @</text>
-<text xml:space="preserve" text-anchor="start" x="377.88" y="-148" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="377.88" y="-148" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="359.12" y="-138" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="465.5,-127.5 465.5,-187.5 536,-187.5 536,-127.5 465.5,-127.5"/>
 <polygon fill="none" stroke="#6b7d95" points="311,-125.5 311,-278.25 538,-278.25 538,-125.5 311,-125.5"/>

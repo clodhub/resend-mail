@@ -1,9 +1,9 @@
 {
   "name": "resend-mail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
   "title": "Resend mail",
-  "description": "Transactional email from the shop's server through Resend's REST API, with the sender and the shop's addresses from the environment and a simulated outbox that sends nothing.",
+  "description": "Transactional email from an application's server through Resend's REST API, with the sender and business addresses from the environment and a simulated outbox that sends nothing.",
   "facilities": [
     {
       "id": "mail",
@@ -14,7 +14,7 @@
     {
       "id": "mail",
       "type": "com.clodhub/mail",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "path": "interfaces/mail.json"
     }
   ],
@@ -83,11 +83,11 @@
     "integration": "Server only. The application creates one client per process with `createMail({ senderName: shop.name })`, or with `simulate: true` for a trial, and its email templates call `send`. Owner copies go `to: mail.business` and customer emails take `replyTo: mail.business`, as the source's did. Escape every value people typed with `escapeHtml` before putting it in HTML. An inline image is an attachment with a `contentId` and `<img src=\"cid:<contentId>\">` in the HTML. The outbox belongs to the client: to see every route's messages in a trial, keep the client on `globalThis`, as the application keeps its records store.",
     "infrastructure": "A Resend account with a verified domain (Resend sends only to the account's own address until a domain is verified), the sender address on that domain in `EMAIL_FROM`, and an API key in `RESEND_API_KEY`. The package deploys nothing. Simulated mode needs no account and no network.",
     "verification": "`tests/web.test.ts` drives live mode with a `fetch` double: the request Resend's API takes (address, headers, `from` with the sender name, `to` as a list, `reply_to`, `text`, attachments with `content_type` and `content_id`), Resend's refusals, an answer without an id and a lost connection as `PROVIDER_ERROR`, and `NOT_CONFIGURED` without the key or a sender address, with no request. It also checks the settings template, addresses from renamed variables, quoting of sender names, the outbox and its limit, escaping, addresses and the example. The mail class's own suite (`classes/mail-class/check.mjs`) checks the shared behaviour in simulated mode: the addresses from the variables the settings name, messages kept in order as copies, the refused messages, escaping, addresses, and a live client without its key refusing without a request.",
-    "scenarios": "A customer books a massage and gets a confirmation from Example Studio while the owner gets a copy with the cancellation link. A gift card buyer's friend gets the card with its QR code. A developer runs the shop on a laptop in simulated mode and reads the emails in the outbox instead of an inbox.",
+    "scenarios": "A customer books a service and gets a confirmation from Example Shop while the owner gets a copy with the cancellation link. A gift card buyer's friend gets the card with its QR code. A developer runs the shop on a laptop in simulated mode and reads the emails in the outbox instead of an inbox.",
     "updates": "Patch updates replace the files only; the component stores nothing (Resend keeps 30 days of sent mail). Removing it stops the shop's emails; remove the API key from the server."
   },
   "agentInstructions": "Select this component for the mail slot when the shop sends booking, gift card or member emails. Leave `senderName` at its default and have the application pass the shop's name as the `senderName` option (the setting's grammar cannot hold accents or punctuation). For a trial (the recipe's `live` answer is no) the application creates the client with `simulate: true` and no secret is needed; for a live site set `apiKey` to the owner's secret reference and ask the owner for the sender and shop addresses, which go into `EMAIL_FROM` and `EMAIL_BUSINESS` on the server. Connect the provided `mail` to the application's email code.",
-  "developerInstructions": "In Resend, add and verify the shop's domain, create an API key and put it in `RESEND_API_KEY`; put the sender address (on the verified domain, such as bookings@studio.example.com) in `EMAIL_FROM` and the shop's own address in `EMAIL_BUSINESS`. The free plan sends 100 emails a day and 3,000 a month; a booking sends about two (customer and owner) and a gift card three. To check it works: `await createMail().send({ to: 'you@example.com', subject: 'Test', html: '<p>Test</p>' })` gives `ok: true` and an id; `NOT_CONFIGURED` names the variable that is empty and `PROVIDER_ERROR` carries Resend's reason.",
+  "developerInstructions": "In Resend, add and verify the shop's domain, create an API key and put it in `RESEND_API_KEY`; put the sender address (on the verified domain, such as bookings@shop.example.com) in `EMAIL_FROM` and the shop's own address in `EMAIL_BUSINESS`. The free plan sends 100 emails a day and 3,000 a month; a booking sends about two (customer and owner) and a gift card three. To check it works: `await createMail().send({ to: 'you@example.com', subject: 'Test', html: '<p>Test</p>' })` gives `ok: true` and an id; `NOT_CONFIGURED` names the variable that is empty and `PROVIDER_ERROR` carries Resend's reason.",
   "suitability": {
     "format": 1,
     "jobs": [
@@ -192,21 +192,21 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/mail-class",
-        "version": "1.0.0",
-        "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+        "version": "1.1.0",
+        "digest": "1af78b4ff5d97225f827951046bf06e16ffd259a539b6f5458a02638b10a687c"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/mail-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Mail",
-        "summary": "Transactional email from the shop's server, with addresses from the environment and a simulated outbox",
+        "summary": "Transactional email from an application's server, with addresses from the environment and a simulated outbox",
         "category": "communication/email",
         "presentation": "none",
         "provides": [
           {
             "type": "com.clodhub/mail",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/mail-class/mail.json",
             "modules": {
               "server": [
@@ -242,11 +242,11 @@
         "inventory": [
           {
             "path": "classes/mail-class/check.mjs",
-            "digest": "3c91eec388883373193ec32dbe3f2d88b952f0675a961144e3843849b5baa8c4"
+            "digest": "e2681085c8185255420e8db2fef8a2036de7faa735fc976267a1a0282155c9fa"
           },
           {
             "path": "classes/mail-class/mail.json",
-            "digest": "8617def7c7de201cf06c19a4c8c6d8bea5b5f606e5abce0aacbadc715768f907"
+            "digest": "d82473f2d6bacfe53bc3efc6abd1e43208e2ee03f7b1932d857603eba189ff4d"
           },
           {
             "path": "classes/mail-class/runtime.mjs",
@@ -283,8 +283,8 @@
   "implements": [
     {
       "name": "pkg:clod/com.clodhub/mail-class",
-      "version": "1.0.0",
-      "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+      "version": "1.1.0",
+      "digest": "1af78b4ff5d97225f827951046bf06e16ffd259a539b6f5458a02638b10a687c"
     }
   ],
   "release": {

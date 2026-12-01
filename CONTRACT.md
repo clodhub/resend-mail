@@ -26,9 +26,9 @@ Dependencies: none.
 `tools.lock.json` pins verification tools: node 26.5. Licence: `Apache-2.0` (`LICENCE`, `NOTICE`).
 
 ## Provided interfaces
-- `interfaces/mail.json` defines `mail` (com.clodhub/mail) version 1.0.0.
+- `interfaces/mail.json` defines `mail` (com.clodhub/mail) version 1.1.0.
 
-The server entry `server/index.ts` exports `createMail(options)`, which returns a client: `mode`, `from` (`Example Studio <bookings@example.com>`, empty without a sender address), `business` (the shop's address, empty without one), `send(message)` and `outbox()` (the client's last 1,000 messages in simulated mode, always empty live); and `escapeHtml(text)` and `isEmailAddress(text)`. A message is `{ to, subject, html, text?, replyTo?, attachments?: [{ filename, content (base64), contentType, contentId? }] }`. `send` answers `{ ok: true, id }` or `{ ok: false, code, message }` with `INVALID_MESSAGE`, `NOT_CONFIGURED` or `PROVIDER_ERROR`. It also exports `DEFAULT_SETTINGS`, `settingsFrom` and `installedSettings`.
+The server entry `server/index.ts` exports `createMail(options)`, which returns a client: `mode`, `from` (`Example Shop <bookings@example.com>`, empty without a sender address), `business` (the shop's address, empty without one), `send(message)` and `outbox()` (the client's last 1,000 messages in simulated mode, always empty live); and `escapeHtml(text)` and `isEmailAddress(text)`. A message is `{ to, subject, html, text?, replyTo?, attachments?: [{ filename, content (base64), contentType, contentId? }] }`. `send` answers `{ ok: true, id }` or `{ ok: false, code, message }` with `INVALID_MESSAGE`, `NOT_CONFIGURED` or `PROVIDER_ERROR`. It also exports `DEFAULT_SETTINGS`, `settingsFrom` and `installedSettings`.
 
 Not simulated: Resend's quotas, its rate limit and its check that the sender's domain is verified; a message the simulated mode keeps can still be refused live (`PROVIDER_ERROR`).
 
@@ -50,7 +50,7 @@ A Resend account with a verified domain (Resend sends only to the account's own 
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-A customer books a massage and gets a confirmation from Example Studio while the owner gets a copy with the cancellation link. A gift card buyer's friend gets the card with its QR code. A developer runs the shop on a laptop in simulated mode and reads the emails in the outbox instead of an inbox.
+A customer books a service and gets a confirmation from Example Shop while the owner gets a copy with the cancellation link. A gift card buyer's friend gets the card with its QR code. A developer runs the shop on a laptop in simulated mode and reads the emails in the outbox instead of an inbox.
 
 ## Updates and removal
 Patch updates replace the files only; the component stores nothing (Resend keeps 30 days of sent mail). Removing it stops the shop's emails; remove the API key from the server.
